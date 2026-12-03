@@ -25,6 +25,7 @@ BeeSwarm is a Java-based, software-first simulation of a biologically inspired d
 - Deterministic resource-trip engine: central drone selection, role eligibility, terrain-aware A* routing around blocked cells, round-trip distance, weather-adjusted energy reserve checks, source depletion, and delivery to hive inventory only after a successful return.
 - Sparse terrain grid with elevation and obstacle cells; diagonal corner-cutting is prevented.
 - Weather snapshot with wind, precipitation, and visibility effects; round-trip wind cost averages outbound and inbound conditions.
+- Seasonal nectar, pollen, and water availability profiles for spring, summer, autumn, and winter.
 - Unit tests for obstacle avoidance, blocked destinations, and adverse weather energy overhead.
 - Wax is explicitly not treated as a field resource; it is produced in the hive.
 - Automated tests for lifecycle, allocation, groups, inventory, and safe resource trips.
