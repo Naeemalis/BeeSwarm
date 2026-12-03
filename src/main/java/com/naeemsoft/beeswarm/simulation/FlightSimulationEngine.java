@@ -86,20 +86,24 @@ public final class FlightSimulationEngine {
         // Deterministic right-of-way: missions are ordered by drone ID. A later
         // drone yields if its proposed position conflicts with an accepted move.
         Set<Integer> held = new HashSet<>();
-        List<GeoPoint> acceptedPositions = new ArrayList<>();
+        List<GeoPoint[]> acceptedTrajectories = new ArrayList<>();
         for (int i = 0; i < active.size(); i++) {
-            GeoPoint candidate = proposed.get(i);
+            FlightMission candidateMission = active.get(i);
+            GeoPoint start = candidateMission.position();
+            GeoPoint end = proposed.get(i);
             boolean conflict = false;
-            for (GeoPoint accepted : acceptedPositions) {
-                if (accepted.distanceTo(candidate) < minimumSeparation) {
+            for (GeoPoint[] accepted : acceptedTrajectories) {
+                if (synchronousSeparation(start, end, accepted[0], accepted[1]) < minimumSeparation) {
                     conflict = true;
                     break;
                 }
             }
             if (conflict) {
                 held.add(i);
+                // A yielding drone remains physically present at its current position.
+                acceptedTrajectories.add(new GeoPoint[]{start, start});
             } else {
-                acceptedPositions.add(proposed.get(i));
+                acceptedTrajectories.add(new GeoPoint[]{start, end});
             }
         }
 
@@ -127,6 +131,28 @@ public final class FlightSimulationEngine {
             }
             if (distanceTo(next, mission.route().get(mission.waypointIndex())) < 1e-8) {
                 mission.advanceWaypoint();
+            }
+            // If the remaining battery can no longer cover a safe return plus reserve,
+            // abandon the outbound collection leg and immediately route back to the hive.
+            if (mission.status() == FlightStatus.OUTBOUND
+                    && mission.waypointIndex() < mission.route().size()) {
+                PlannedRoute emergencyReturn = planner.plan(mission.position(),
+                        mission.hiveLocation(), terrain, weather);
+                if (emergencyReturn == null) {
+                    mission.setStatus(FlightStatus.ABORTED, "No safe return route after energy warning");
+                    mission.drone().releaseAssignment();
+                    waiting.add(mission.drone().id());
+                    continue;
+                }
+                double requiredReturnEnergy = emergencyReturn.distance()
+                        * config.energyPerDistanceUnit()
+                        * weather.maximumDirectionalEnergyMultiplier()
+                        + config.minimumReturnEnergy();
+                if (mission.drone().energy() <= requiredReturnEnergy) {
+                    mission.collect(0);
+                    mission.setRoute(emergencyReturn.waypoints());
+                    mission.setStatus(FlightStatus.RETURNING, "Energy reserve reached; returning without collection");
+                }
             }
             if (mission.waypointIndex() >= mission.route().size()) {
                 if (mission.status() == FlightStatus.OUTBOUND) {
@@ -175,6 +201,22 @@ public final class FlightSimulationEngine {
     }
 
     private static double distanceTo(GeoPoint a, GeoPoint b) { return a.distanceTo(b); }
+
+    /** Minimum 3D separation at the same normalized time during two linear tick movements. */
+    private static double synchronousSeparation(GeoPoint a0, GeoPoint a1,
+                                                GeoPoint b0, GeoPoint b1) {
+        double rx = a0.x() - b0.x(), ry = a0.y() - b0.y();
+        double rz = a0.elevation() - b0.elevation();
+        double vx = (a1.x() - a0.x()) - (b1.x() - b0.x());
+        double vy = (a1.y() - a0.y()) - (b1.y() - b0.y());
+        double vz = (a1.elevation() - a0.elevation())
+                - (b1.elevation() - b0.elevation());
+        double speedSquared = vx * vx + vy * vy + vz * vz;
+        double time = speedSquared == 0 ? 0
+                : Math.max(0, Math.min(1, -(rx * vx + ry * vy + rz * vz) / speedSquared));
+        double dx = rx + time * vx, dy = ry + time * vy, dz = rz + time * vz;
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
 
     private static DroneRole roleFor(ResourcePatch patch) {
         return switch (patch.type()) {
