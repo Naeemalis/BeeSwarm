@@ -70,9 +70,26 @@ public final class Drone {
         validate();
     }
 
+    /** Deducts mission energy without allowing a negative battery state. */
+    public void consumeEnergy(double amount) {
+        if (!Double.isFinite(amount) || amount < 0 || amount > energy) {
+            throw new IllegalArgumentException("Insufficient or invalid energy amount");
+        }
+        energy = Math.max(0, energy - amount);
+    }
+
+    public void recoverEnergy(double amount) {
+        if (!Double.isFinite(amount) || amount < 0) throw new IllegalArgumentException("Invalid recovery amount");
+        energy = Math.min(100, energy + amount);
+    }
+
     public void assign(DroneRole role) {
         if (!isOperationalAdult() || !canPerform(role)) throw new IllegalStateException("Drone is not eligible for " + role);
         currentRole = role;
         status = OperationalStatus.ASSIGNED;
+    }
+
+    public void releaseAssignment() {
+        if (status == OperationalStatus.ASSIGNED) status = OperationalStatus.AVAILABLE;
     }
 }
