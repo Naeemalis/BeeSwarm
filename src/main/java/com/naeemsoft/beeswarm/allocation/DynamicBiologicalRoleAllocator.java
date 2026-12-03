@@ -20,6 +20,7 @@ public final class DynamicBiologicalRoleAllocator {
                     .filter(Drone::isOperationalAdult)
                     .filter(d -> d.canPerform(task.requiredRole()))
                     .filter(d -> d.energy() >= 20 && d.safetyReadiness() >= 0.5)
+                    .filter(d -> task.safetyLevel() >= 0.5)
                     .map(d -> new Candidate(d, score(d, task)))
                     .filter(c -> c.score() > 0)
                     .sorted(Comparator.comparingDouble(Candidate::score).reversed()
