@@ -44,5 +44,30 @@ public final class BeeSwarmApplication {
                 t.successful() ? "RETURNED" : t.reason()));
         System.out.println("=== Hive inventory ===");
         inventory.snapshot().forEach((type, quantity) -> System.out.printf("%s = %.2f%n", type, quantity));
+
+        System.out.println("=== Tick-based drone flight simulation ===");
+        Drone flightDrone = new Drone("DR-004", LifecycleStage.ADULT, 22, 1.0, 95,
+                OperationalStatus.AVAILABLE, DroneRole.FORAGING,
+                EnumSet.of(DroneRole.FORAGING), 3, 0.92);
+        GeoPoint hive = new GeoPoint(0, 0, 0);
+        ResourcePatch flightFlower = new ResourcePatch("FLOWER-FLIGHT-DEMO",
+                ResourceType.NECTAR, new GeoPoint(12, 4, 0), 20);
+        ResourceInventory flightInventory = new ResourceInventory();
+        FlightSimulationEngine flightEngine = new FlightSimulationEngine(
+                SimulationConfig.defaults(), new com.naeemsoft.beeswarm.geography.TerrainMap(1.0),
+                WeatherState.calm(), Season.SPRING, 2.0, 0.75);
+        FlightMission mission = flightEngine.launch(flightDrone, hive, flightFlower, flightInventory);
+        while ((mission.status() == FlightStatus.OUTBOUND || mission.status() == FlightStatus.RETURNING)
+                && flightEngine.tick() < 100) {
+            FlightStepResult step = flightEngine.step(flightInventory);
+            System.out.printf("Tick %d | position (%.1f, %.1f) | %s%n",
+                    step.tick(), mission.position().x(), mission.position().y(), mission.status());
+        }
+        System.out.printf("Flight %s | distance %.2f | energy %.2f | delivered %.2f | %s%n",
+                mission.drone().id(), mission.distanceTravelled(), mission.energySpent(),
+                mission.deliveredQuantity(), mission.status());
+        flightEngine.restAvailableDrones(List.of(flightDrone));
+        System.out.printf("Drone after rest: energy %.2f | status %s%n",
+                flightDrone.energy(), flightDrone.status());
     }
 }
