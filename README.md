@@ -31,6 +31,9 @@ BeeSwarm is a Java-based, software-first simulation of a biologically inspired d
 - Emergency low-energy return without harvesting, full round-trip reserve checks, and idle drone rest/recovery.
 - Central communication bus with configurable tick latency, reproducible packet loss, and simulated central-link outages.
 - Central telemetry registry and dispatch selection using only fresh delivered position/energy reports; dispatch is blocked while the central link is down.
+- Demand-driven colony work planning: nectar, pollen, and water stock deficits become prioritized collection-trip tasks, with unsafe areas withheld from dispatch.
+- Integrated central work cycle: DBRAA allocation, dynamic hierarchical group formation, and performance metrics for task fulfillment, primary-role retention, energy, and allocation score.
+- Wax is excluded from environmental collection planning because it is produced inside the hive.
 - CLI scenario demonstrates task allocation, resource trips, continuous flight ticks, return delivery, and rest.
 - Wax is explicitly not treated as a field resource; it is produced in the hive.
 - Automated tests for lifecycle, allocation, groups, inventory, safe resource trips, collision trajectories, communication latency/loss, telemetry freshness, and emergency return.
