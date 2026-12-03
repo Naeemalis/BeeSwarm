@@ -72,6 +72,12 @@ Threat handling is limited to detection, alerting, risk assessment, avoidance, s
 - A failed dispatch releases the drone's assignment and records a reason.
 - A successful dispatch uses the DBRAA-assigned role and delegates flight safety, harvesting, return, and inventory delivery to the flight engine.
 
+## 10. Mission outcome and productivity requirements
+- **FR-13 Mission reconciliation:** associate each dispatched task with its flight mission and dynamic group.
+- **FR-14 Mission-state monitoring:** report outbound, returning, completed, aborted, and rejected dispatch outcomes after each observed tick.
+- **FR-15 Delivery accounting:** count resource as delivered only after a completed return to the hive; aborted cargo is excluded from delivered productivity.
+- **FR-16 Group productivity:** calculate completed/aborted/rejected mission counts, success rate, delivered quantity by resource, and energy expenditure for each group.
+
 ## 10. Initial acceptance criteria
 1. Create a colony, hive, and configurable drone population.
 2. Advance lifecycle time and verify development transitions.
