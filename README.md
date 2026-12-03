@@ -39,7 +39,7 @@ BeeSwarm is a Java-based, software-first simulation of a biologically inspired d
 - Wax is excluded from environmental collection planning because it is produced inside the hive.
 - CLI scenario demonstrates task allocation, resource trips, continuous flight ticks, return delivery, and rest.
 - Wax is explicitly not treated as a field resource; it is produced in the hive.
-- Automated tests for lifecycle, allocation, groups, inventory, demand-driven work planning, safety gating, swarm metrics, safe resource trips, collision trajectories, communication latency/loss, telemetry freshness, and emergency return.
+- Automated tests for lifecycle, allocation, groups, inventory, demand-driven work planning, safety gating, swarm metrics, resource-source selection, mission dispatch, alternate-source fallback, return delivery, safe resource trips, collision trajectories, communication latency/loss, telemetry freshness, and emergency return.
 
 
 ## Build and run
