@@ -53,7 +53,7 @@ Hard gates take precedence: mature adult, available, role capability, minimum en
 The central allocator supplies current task assignments. The group manager groups assigned drones by role and selects a leader deterministically using safety readiness, energy, and experience. Membership is rebuilt from each allocation cycle.
 
 ## 8. Resource trip model
-- Environmental patches contain finite nectar, pollen, or water.
+- Environmental patches contain finite nectar, pollen, or water, with a configurable seasonal accessibility factor for spring, summer, autumn, and winter.
 - Wax is synthesized by adult workers in the hive and is not harvested from an environmental patch.
 - Trip distance is the round trip from hive to source and back.
 - Energy cost is distance multiplied by the configured energy-per-distance coefficient.
@@ -67,6 +67,7 @@ The central allocator supplies current task assignments. The group manager group
 - Unspecified grid cells are treated as traversable at zero elevation; scenario authors must define known obstacles and elevations.
 - Route distance includes waypoint elevation changes. A route is rejected when the start or destination is blocked or no path is found.
 - Weather includes wind vector, precipitation, and visibility. Wind energy cost is averaged across outbound and return directions; rain and low visibility add conservative energy overhead.
+- Seasonal availability factors are scenario inputs, not universal biological constants; they can represent local flowering calendars and water-source seasonality.
 - These weather coefficients are engineering assumptions for scenario comparison, not validated aerodynamic or biological measurements.
 - The current model does not yet simulate continuous movement, flight time, gust dynamics, temperature, or weather changes during a trip.
 
