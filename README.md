@@ -54,4 +54,4 @@ gradle run
 - [Constraints and Risk Model](docs/CONSTRAINTS.md)
 
 ## Next development step
-Next: integrate central telemetry dispatch with the mission scheduler, add a simulation event journal and scenario metrics, then introduce dynamic weather/hazard changes and richer flight physics. No physical-drone integration or merge to `main` is included.
+Next: connect planned collection tasks to live resource-patch selection and flight mission dispatch, then add lifecycle population dynamics, a simulation event journal, and scenario-level resource productivity metrics. No physical-drone integration or merge to `main` is included.
