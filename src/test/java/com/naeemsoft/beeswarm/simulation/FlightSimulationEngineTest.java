@@ -82,6 +82,31 @@ class FlightSimulationEngineTest {
     }
 
     @Test
+    void lowEnergyDuringOutboundFlightTriggersReturnWithoutHarvesting() {
+        Drone drone = drone("DR-EMERGENCY-RETURN", 90);
+        ResourcePatch patch = new ResourcePatch("FLOWER-EMERGENCY", ResourceType.NECTAR,
+                new GeoPoint(10, 0, 0), 10);
+        ResourceInventory inventory = new ResourceInventory();
+        FlightSimulationEngine engine = engine(0.25);
+        FlightMission mission = engine.launch(drone, new GeoPoint(0, 0, 0), patch, inventory);
+
+        engine.step(inventory);
+        drone.consumeEnergy(79.2);
+        engine.step(inventory);
+
+        assertEquals(FlightStatus.RETURNING, mission.status());
+        assertEquals(0, mission.deliveredQuantity(), 1e-9);
+        assertEquals(10, patch.quantity(), 1e-9);
+
+        for (int i = 0; i < 10 && mission.status() == FlightStatus.RETURNING; i++) {
+            engine.step(inventory);
+        }
+        assertEquals(FlightStatus.COMPLETED, mission.status());
+        assertEquals(0, inventory.quantity(ResourceType.NECTAR), 1e-9);
+        assertEquals(0.0, mission.position().distanceTo(new GeoPoint(0, 0, 0)), 1e-9);
+    }
+
+    @Test
     void restingAvailableAdultDroneRestoresEnergyUpToMaximum() {
         Drone drone = drone("DR-REST", 96);
         drone.consumeEnergy(10);
