@@ -83,6 +83,16 @@ public final class Drone {
         energy = Math.min(100, energy + amount);
     }
 
+    /** Executes one explicit rest/recovery step for an idle adult drone. */
+    public void restAndRecover(double amount) {
+        if (status != OperationalStatus.AVAILABLE && status != OperationalStatus.RESTING) {
+            throw new IllegalStateException("Only an idle drone can rest");
+        }
+        status = OperationalStatus.RESTING;
+        recoverEnergy(amount);
+        status = OperationalStatus.AVAILABLE;
+    }
+
     public void assign(DroneRole role) {
         if (!isOperationalAdult() || !canPerform(role)) throw new IllegalStateException("Drone is not eligible for " + role);
         currentRole = role;
