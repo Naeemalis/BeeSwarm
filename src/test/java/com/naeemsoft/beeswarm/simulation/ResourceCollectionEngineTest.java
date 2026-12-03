@@ -35,6 +35,25 @@ class ResourceCollectionEngineTest {
         assertEquals(12, drone.energy());
     }
 
+    @Test
+    void adverseWeatherCanPreventTripWithoutHarvestingSource() {
+        Drone drone = drone("DR-WIND", 20, DroneRole.FORAGING);
+        ResourcePatch patch = new ResourcePatch("FLOWER-WIND", ResourceType.NECTAR,
+                new GeoPoint(10, 0, 0), 8);
+        ResourceInventory inventory = new ResourceInventory();
+        var engine = new ResourceCollectionEngine(SimulationConfig.defaults(),
+                new com.naeemsoft.beeswarm.geography.TerrainMap(1.0),
+                new WeatherState(-1.0, 0.0, 1.0, 2.0));
+
+        var result = engine.collect(new GeoPoint(0, 0, 0), List.of(drone),
+                List.of(patch), inventory);
+
+        assertFalse(result.get(0).successful());
+        assertEquals(8, patch.quantity());
+        assertEquals(0, inventory.quantity(ResourceType.NECTAR));
+        assertEquals(20, drone.energy(), 1e-9);
+    }
+
     private Drone drone(String id, double energy, DroneRole role) {
         return new Drone(id, LifecycleStage.ADULT, 25, 1, energy, OperationalStatus.AVAILABLE,
                 role, EnumSet.of(role), 4, 0.95);
