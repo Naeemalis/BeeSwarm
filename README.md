@@ -2,25 +2,41 @@
 
 **Biological Intelligence Inspired Drone Swarm Simulation System**
 
-BeeSwarm is a software-first simulation of a biologically inspired drone colony. Each simulated bee is a drone entity. The system models colony organization, lifecycle, flexible work allocation, resource discovery and collection, hive operations, communication, environmental constraints, and safety-oriented threat response.
+BeeSwarm is a Java-based, software-first simulation of a biologically inspired drone colony. Each simulated bee is represented by one drone entity. The system is designed to model colony organization, biological lifecycle, flexible work allocation, resource discovery and collection, hive operations, communication, environmental constraints, and safety-oriented threat response.
 
-## Approved system decisions
+## Approved operating model
 
-- Initial delivery: software simulation; physical drone integration is out of scope.
-- Command and coordination: centralized.
-- Group leadership: hierarchical.
-- Group formation: dynamic.
-- Role model: **hybrid** — each drone has a primary role and may receive a qualified temporary/alternative role.
-- Lifecycle model: **flexible** — biological development and adult worker age are simulated, while task transitions respond to colony needs and individual readiness.
-- Mission scope: general colony operation, including nectar, pollen and water collection, hive maintenance, resource management, and safety-oriented threat detection/avoidance.
+- Simulation first; physical drone control is out of scope.
+- Centralized command and coordination.
+- Hierarchical group leadership with dynamic group formation.
+- Hybrid roles: each drone has a primary role and may receive a qualified alternative role.
+- Flexible lifecycle and adult-worker task transitions based on readiness and colony demand.
+- General colony operations: nectar, pollen and water collection, hive maintenance, wax production, and safe threat detection/avoidance.
 
-## Engineering principles
+## Technology foundation
 
-1. Separate drone identity, biological lifecycle, capabilities, primary role, and current assignment.
-2. Do not assign work to immature, unavailable, incapable, or unsafe drones.
-3. Preserve primary roles where practical; allow flexible reassignment when colony demand justifies it.
-4. Treat resource, environmental, communication, and technical constraints as first-class simulation inputs.
-5. Make simulation parameters configurable and outcomes reproducible.
+- Java 21 LTS toolchain (initial target).
+- Gradle build system.
+- JUnit 5 automated tests.
+- Domain and simulation core are kept independent from any future visualization framework.
+
+## Current implementation
+
+The first executable foundation includes:
+- Validated drone, role, lifecycle, task-demand, and assignment domain models.
+- Configurable biological development timing.
+- Dynamic Biological Role Allocation Algorithm (DBRAA) with hard eligibility checks, weighted suitability scoring, primary-role preference, and deterministic tie-breaking.
+- A small command-line allocation scenario.
+- Unit tests for lifecycle readiness and hybrid-role allocation.
+
+## Build and run
+
+Requires JDK 21.
+
+```bash
+gradle test
+gradle run
+```
 
 ## Project documents
 
@@ -29,6 +45,6 @@ BeeSwarm is a software-first simulation of a biologically inspired drone colony.
 - [Data Model](docs/DATA_MODEL.md)
 - [Constraints and Risk Model](docs/CONSTRAINTS.md)
 
-## Development status
+## Development sequence
 
-The repository foundation and design specifications are being established before the first executable simulation engine. The initial implementation will be a deterministic, testable simulation core; visualization and physical-drone integration are later phases.
+Complete and validate the simulation core first; then add resources, geography, groups, communications, constraints, reproducible scenarios, and finally visualization. No physical-drone integration or merge to `main` is part of this foundation step.
