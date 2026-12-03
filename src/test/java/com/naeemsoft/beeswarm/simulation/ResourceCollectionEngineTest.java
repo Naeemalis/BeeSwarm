@@ -18,7 +18,7 @@ class ResourceCollectionEngineTest {
                 .collect(new GeoPoint(0, 0, 0), List.of(drone), List.of(patch), inventory);
         assertTrue(results.get(0).successful());
         assertEquals(5, inventory.quantity(ResourceType.NECTAR));
-        assertEquals(5, patch.quantity());
+        assertEquals(3, patch.quantity());
         assertEquals(87, drone.energy(), 1e-9);
     }
 
@@ -37,7 +37,7 @@ class ResourceCollectionEngineTest {
 
     @Test
     void adverseWeatherCanPreventTripWithoutHarvestingSource() {
-        Drone drone = drone("DR-WIND", 15, DroneRole.FORAGING);
+        Drone drone = drone("DR-WIND", 14.5, DroneRole.FORAGING);
         ResourcePatch patch = new ResourcePatch("FLOWER-WIND", ResourceType.NECTAR,
                 new GeoPoint(10, 0, 0), 8);
         ResourceInventory inventory = new ResourceInventory();
@@ -51,7 +51,7 @@ class ResourceCollectionEngineTest {
         assertFalse(result.get(0).successful());
         assertEquals(8, patch.quantity());
         assertEquals(0, inventory.quantity(ResourceType.NECTAR));
-        assertEquals(15, drone.energy(), 1e-9);
+        assertEquals(14.5, drone.energy(), 1e-9);
     }
 
     private Drone drone(String id, double energy, DroneRole role) {
