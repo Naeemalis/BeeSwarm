@@ -26,12 +26,12 @@ src/main/java/com/naeemsoft/beeswarm/
   allocation/   DBRAA weights and allocator
   colony/       Colony aggregate
   domain/       Drone, roles, lifecycle stage, task demand, assignment
-  geography/    GeoPoint and ResourceSource
+  geography/    GeoPoint, ResourceSource, TerrainCell, and TerrainMap
   groups/       SwarmGroup and DynamicGroupManager
   hive/         Hive model
   lifecycle/    Biological lifecycle rules and engine
   resources/    ResourceType and ResourceInventory
-  simulation/   ResourcePatch, SimulationConfig, TripResult, ResourceCollectionEngine
+  simulation/   ResourcePatch, SimulationConfig, WeatherState, PlannedRoute, PathPlanner, TripResult, ResourceCollectionEngine
   BeeSwarmApplication.java
 src/test/java/com/naeemsoft/beeswarm/
   allocation/   hybrid allocation tests
@@ -61,10 +61,19 @@ The central allocator supplies current task assignments. The group manager group
 - Source stock is reduced and hive stock credited only after the simulated return is accepted.
 - Quantities are abstract scenario units; calibration against biological/engineering measurements remains future work.
 
-## 9. Safety and failure behavior
+## 9. Terrain, routing, and weather model
+- Terrain is represented as a sparse eight-connected grid with elevation and blocked cells.
+- A deterministic A* planner searches around blocked terrain and avoids diagonal corner-cutting.
+- Unspecified grid cells are treated as traversable at zero elevation; scenario authors must define known obstacles and elevations.
+- Route distance includes waypoint elevation changes. A route is rejected when the start or destination is blocked or no path is found.
+- Weather includes wind vector, precipitation, and visibility. Wind energy cost is averaged across outbound and return directions; rain and low visibility add conservative energy overhead.
+- These weather coefficients are engineering assumptions for scenario comparison, not validated aerodynamic or biological measurements.
+- The current model does not yet simulate continuous movement, flight time, gust dynamics, temperature, or weather changes during a trip.
+
+## 10. Safety and failure behavior
 If central connectivity is lost, drones do not accept new central tasks. Unsafe tasks are paused, hazards avoided, and safe return/reconnection follows scenario settings. This preserves centralized control while providing local safe behavior.
 
-## 10. Known limitations and next work
-The current trip engine models direct-line travel only. It does not yet model terrain obstruction, wind, weather, drone coordinates changing over time, collision avoidance, rest cycles, or communication loss. These are explicit next-stage features, not assumed to be implemented.
+## 11. Known limitations and next work
+The current trip engine now uses terrain-aware routes and weather-adjusted energy estimates, but it still does not update drone coordinates over time or simulate flight dynamics, collision avoidance, rest cycles, or communication loss. Seasonal resource regeneration and flower phenology remain future work.
 
-Next: terrain-aware path planning, environment/hazard effects, simulation clock and event journal, energy recovery, and scenario metrics. Visualization follows core validation. Physical-drone integration requires a separate safety review.
+Next: seasonal resource availability and regeneration, explicit drone movement and simulation clock, environment/hazard events, energy recovery, and scenario metrics. Visualization follows core validation. Physical-drone integration requires a separate safety review.
