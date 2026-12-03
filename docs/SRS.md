@@ -53,7 +53,15 @@ Threat handling is limited to detection, alerting, risk assessment, avoidance, s
 - DBRAA baseline scoring weights and central hybrid-role allocation.
 - Command-line allocation example and initial automated tests.
 
-## 8. Initial acceptance criteria
+## 8. Implemented demand-driven work-cycle foundation
+- Colony stock targets are compared with current nectar, pollen, and water inventory.
+- Resource deficits generate a bounded number of role-specific trip demands.
+- Wax is not treated as an environmental collection resource.
+- Per-resource safety levels flow into DBRAA eligibility checks.
+- Allocated drones are grouped by role with deterministic hierarchical leaders.
+- Each work cycle returns immutable assignments, groups, and operational performance metrics.
+
+## 9. Initial acceptance criteria
 1. Create a colony, hive, and configurable drone population.
 2. Advance lifecycle time and verify development transitions.
 3. Prevent immature or unavailable drones from receiving operational assignments.
