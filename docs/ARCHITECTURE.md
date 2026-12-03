@@ -1,25 +1,23 @@
 # BeeSwarm — System Architecture
 
 ## 1. Architectural style
-A modular Java simulation core with centralized decision-making and hierarchical execution groups. Domain logic is independent of presentation. Modules exchange typed domain objects; simulation events will be introduced with the scenario engine.
+A modular Java simulation core with centralized decision-making and hierarchical execution groups. Domain logic is independent from presentation. Typed domain objects are used between modules; a full event journal is planned for the scenario engine.
 
 ## 2. Technology baseline
-- Java 21 toolchain.
-- Gradle build and dependency management.
-- JUnit 5 automated tests.
+- Java 21 toolchain, Gradle, and JUnit 5.
 - No GUI framework in the core; visualization is a later adapter.
 
 ## 3. Logical modules
-1. **Colony & Hive Management** — colony identity, hive capacity, inventory, and health.
-2. **Drone Registry** — stable identity, operational state, energy, capabilities, and location.
-3. **Lifecycle Engine (BLSE)** — egg, larva, pupa, adult emergence, adult age, maturity, and flexible transitions.
-4. **Role & Allocation Engine (DBRAA)** — primary/alternative roles, eligibility, suitability scoring, and assignment.
-5. **Dynamic Group Manager** — role/task-oriented groups with deterministic hierarchical leader selection.
-6. **Geospatial & Environment Engine** — terrain, flower fields, water sources, weather, routes, and hive suitability.
-7. **Resource Engine** — nectar, pollen, water, wax production/use, storage, and consumption.
-8. **Communication Engine** — message routing, delays, packet loss, and central-link availability.
-9. **Constraint Management Engine (CME)** — detection, impact assessment, mitigation, recovery, and history.
-10. **Scenario & Metrics Engine** — deterministic execution, event history, and performance measures.
+1. Colony & Hive Management — colony identity, hive capacity, inventory, and health.
+2. Drone Registry — stable identity, operational state, energy, capabilities, and location.
+3. Lifecycle Engine (BLSE) — development stages, adult emergence, age, maturity, and flexible transitions.
+4. Role & Allocation Engine (DBRAA) — primary/alternative roles, eligibility, suitability scoring, and assignment.
+5. Dynamic Group Manager — task groups with hierarchical leaders.
+6. Geospatial & Environment Engine — terrain, flower fields, water sources, weather, routes, and hive suitability.
+7. Resource Engine — nectar, pollen, water collection; wax production/use; storage and consumption.
+8. Communication Engine — message routing, delays, packet loss, and central-link availability.
+9. Constraint Management Engine (CME) — detection, impact assessment, mitigation, recovery, and history.
+10. Scenario & Metrics Engine — deterministic execution, event history, and performance measures.
 
 ## 4. Current code structure
 
@@ -33,37 +31,40 @@ src/main/java/com/naeemsoft/beeswarm/
   hive/         Hive model
   lifecycle/    Biological lifecycle rules and engine
   resources/    ResourceType and ResourceInventory
+  simulation/   ResourcePatch, SimulationConfig, TripResult, ResourceCollectionEngine
   BeeSwarmApplication.java
 src/test/java/com/naeemsoft/beeswarm/
   allocation/   hybrid allocation tests
   groups/       dynamic group and leader tests
   lifecycle/    lifecycle readiness tests
-  resources/    non-negative inventory tests
+  resources/    inventory tests
+  simulation/   resource trip and return-safety tests
 ```
 
-## 5. Control flow
-Scenario state -> colony resource needs -> lifecycle/readiness update -> candidate eligibility -> suitability scoring -> central allocation -> hierarchical group formation -> resource/mission execution -> constraint monitoring -> metrics and history.
+## 5. Simulation flow
+Scenario state -> colony demand -> lifecycle/readiness update -> central role allocation -> dynamic hierarchical groups -> resource-trip dispatch -> distance and energy checks -> source harvest -> simulated return -> hive inventory delivery -> metrics/event history.
 
 ## 6. DBRAA baseline
-The initial weighted score uses demand (0.25), capability (0.20), maturity (0.15), energy (0.15), experience (0.10), and safety suitability (0.15). A small primary-role stability preference is applied after the weighted score. These are engineering starting values, not empirically validated biological constants; they must remain configurable and be evaluated through scenarios.
+The initial weighted score uses demand (0.25), capability (0.20), maturity (0.15), energy (0.15), experience (0.10), and safety suitability (0.15). These are engineering starting values, not empirically validated biological constants; keep them configurable and evaluate them through scenarios.
 
-Hard gates take precedence over score: a drone must be a mature adult, available, capable of the requested role, have at least the minimum energy reserve, and meet the safety-readiness threshold. One drone cannot receive multiple tasks in the same allocation pass. Candidate ties are resolved by stable drone ID.
+Hard gates take precedence: mature adult, available, role capability, minimum energy reserve, and safety-readiness threshold. One drone cannot receive multiple tasks in one allocation pass. Ties use stable drone ID.
 
-## 7. Group formation
-The central allocator supplies the current task assignments. The Dynamic Group Manager groups assigned drones by operational role. Within each group, leadership is selected deterministically using safety readiness, energy, and experience; drone ID breaks ties. Group membership is rebuilt from the current allocation, so group composition is dynamic rather than permanent.
+## 7. Dynamic groups
+The central allocator supplies current task assignments. The group manager groups assigned drones by role and selects a leader deterministically using safety readiness, energy, and experience. Membership is rebuilt from each allocation cycle.
 
-## 8. Resource and geography invariants
-- Resource inventory quantities are finite and never negative.
-- A failed consumption request leaves inventory unchanged.
-- Resource sources are separate from hive inventory.
-- A source-to-hive transfer must only credit hive inventory after a simulated successful return and delivery; this transfer workflow is not yet implemented.
-- Coordinates use scenario-defined Cartesian units; real map coordinates and terrain routing are future work.
+## 8. Resource trip model
+- Environmental patches contain finite nectar, pollen, or water.
+- Wax is synthesized by adult workers in the hive and is not harvested from an environmental patch.
+- Trip distance is the round trip from hive to source and back.
+- Energy cost is distance multiplied by the configured energy-per-distance coefficient.
+- A trip is rejected if the drone would fall below the configured return-energy reserve.
+- Source stock is reduced and hive stock credited only after the simulated return is accepted.
+- Quantities are abstract scenario units; calibration against biological/engineering measurements remains future work.
 
-## 9. Failure behavior
-If central connectivity is lost, drones follow preconfigured safe behavior: do not accept new centrally coordinated tasks, pause tasks that have become unsafe, avoid hazardous areas, and attempt safe return or reconnection according to scenario settings. This preserves centralized control while avoiding unsafe dependence on a live link.
+## 9. Safety and failure behavior
+If central connectivity is lost, drones do not accept new central tasks. Unsafe tasks are paused, hazards avoided, and safe return/reconnection follows scenario settings. This preserves centralized control while providing local safe behavior.
 
-## 10. Implementation sequence
-- Phase 1: requirements, Java project, domain model, lifecycle baseline, DBRAA baseline, tests.
-- Phase 2 foundation: colony/hive models, dynamic groups, resource inventory, coordinate and resource-source models, unit tests.
-- Next phase: connect these models in a deterministic simulation step; implement resource gathering/return, terrain and environmental conditions, communication, constraint scenarios, metrics, and finally visualization.
-- Optional hardware integration design is considered only after simulation validation and a separate safety review.
+## 10. Known limitations and next work
+The current trip engine models direct-line travel only. It does not yet model terrain obstruction, wind, weather, drone coordinates changing over time, collision avoidance, rest cycles, or communication loss. These are explicit next-stage features, not assumed to be implemented.
+
+Next: terrain-aware path planning, environment/hazard effects, simulation clock and event journal, energy recovery, and scenario metrics. Visualization follows core validation. Physical-drone integration requires a separate safety review.
