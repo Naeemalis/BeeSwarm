@@ -64,7 +64,15 @@ Threat handling is limited to detection, alerting, risk assessment, avoidance, s
 - Allocated drones are grouped by role with deterministic hierarchical leaders.
 - Each work cycle returns immutable assignments, groups, and operational performance metrics.
 
-## 9. Initial acceptance criteria
+## 9. Implemented mission-orchestration foundation
+- Every allocated collection task is matched only with a source of its required resource type.
+- Seasonal source availability is checked before launch.
+- Candidate sources are ranked by distance with deterministic tie-breaking.
+- A rejected source does not prevent trying another viable source.
+- A failed dispatch releases the drone's assignment and records a reason.
+- A successful dispatch uses the DBRAA-assigned role and delegates flight safety, harvesting, return, and inventory delivery to the flight engine.
+
+## 10. Initial acceptance criteria
 1. Create a colony, hive, and configurable drone population.
 2. Advance lifecycle time and verify development transitions.
 3. Prevent immature or unavailable drones from receiving operational assignments.
