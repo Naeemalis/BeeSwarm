@@ -3,17 +3,31 @@ package com.naeemsoft.beeswarm.simulation;
 import com.naeemsoft.beeswarm.domain.Drone;
 import com.naeemsoft.beeswarm.domain.DroneRole;
 import com.naeemsoft.beeswarm.geography.GeoPoint;
+import com.naeemsoft.beeswarm.geography.TerrainMap;
 import com.naeemsoft.beeswarm.resources.ResourceInventory;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-/** Deterministic central dispatcher for resource trips; deposits only after a safe simulated return. */
+/** Deterministic central dispatcher using terrain-aware routes and weather-adjusted energy. */
 public final class ResourceCollectionEngine {
     private final SimulationConfig config;
+    private final PathPlanner pathPlanner;
+    private final TerrainMap terrain;
+    private final WeatherState weather;
 
-    public ResourceCollectionEngine(SimulationConfig config) { this.config = Objects.requireNonNull(config); }
+    /** Backward-compatible constructor: flat terrain and calm weather. */
+    public ResourceCollectionEngine(SimulationConfig config) {
+        this(config, new TerrainMap(1.0), WeatherState.calm());
+    }
+
+    public ResourceCollectionEngine(SimulationConfig config, TerrainMap terrain, WeatherState weather) {
+        this.config = Objects.requireNonNull(config);
+        this.pathPlanner = new PathPlanner();
+        this.terrain = Objects.requireNonNull(terrain);
+        this.weather = Objects.requireNonNull(weather);
+    }
 
     public List<TripResult> collect(GeoPoint hiveLocation, List<Drone> drones,
                                     List<ResourcePatch> patches, ResourceInventory inventory) {
@@ -45,21 +59,29 @@ public final class ResourceCollectionEngine {
                 results.add(new TripResult("-", patch.id(), patch.type(), 0, 0, 0, false, "No eligible available adult drone"));
                 continue;
             }
-            double oneWay = hiveLocation.distanceTo(patch.location());
-            double distance = oneWay * 2.0;
-            double energyCost = distance * config.energyPerDistanceUnit();
+
+            PlannedRoute route = pathPlanner.plan(hiveLocation, patch.location(), terrain, weather);
+            if (route == null) {
+                results.add(new TripResult(selected.id(), patch.id(), patch.type(), 0, 0, 0, false,
+                        "No safe route: terrain blocks all paths"));
+                continue;
+            }
+            double roundTripDistance = route.distance() * 2.0;
+            double energyCost = roundTripDistance * config.energyPerDistanceUnit() * route.energyMultiplier();
             if (selected.energy() - energyCost < config.minimumReturnEnergy()) {
-                results.add(new TripResult(selected.id(), patch.id(), patch.type(), distance, 0, 0, false, "Insufficient energy reserve for safe return"));
+                results.add(new TripResult(selected.id(), patch.id(), patch.type(), roundTripDistance, 0, 0, false,
+                        "Insufficient energy reserve for safe return under current route and weather"));
                 continue;
             }
             double collected = patch.harvest(config.collectionPerTrip());
             if (collected <= 0) {
-                results.add(new TripResult(selected.id(), patch.id(), patch.type(), distance, 0, 0, false, "Resource source depleted"));
+                results.add(new TripResult(selected.id(), patch.id(), patch.type(), roundTripDistance, 0, 0, false, "Resource source depleted"));
                 continue;
             }
             selected.consumeEnergy(energyCost);
             inventory.deposit(patch.type(), collected);
-            results.add(new TripResult(selected.id(), patch.id(), patch.type(), distance, energyCost, collected, true, "Returned safely; resource delivered"));
+            results.add(new TripResult(selected.id(), patch.id(), patch.type(), roundTripDistance, energyCost, collected,
+                    true, "Returned safely; terrain-aware route and weather cost applied"));
         }
         return List.copyOf(results);
     }
