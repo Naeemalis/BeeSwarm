@@ -154,7 +154,7 @@ public final class FlightSimulationEngine {
         for (Drone drone : drones) {
             if (drone.status() == com.naeemsoft.beeswarm.domain.OperationalStatus.AVAILABLE
                     && drone.isOperationalAdult()) {
-                drone.recoverEnergy(config.energyRecoveryPerRestStep());
+                drone.restAndRecover(config.energyRecoveryPerRestStep());
             }
         }
     }
