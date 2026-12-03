@@ -46,7 +46,10 @@ public final class CentralSwarmCoordinator {
                         new GeoPoint(Double.parseDouble(fields[1]), Double.parseDouble(fields[2]),
                                 Double.parseDouble(fields[3])),
                         Double.parseDouble(fields[4]), fields[5], Long.parseLong(fields[6]));
-                latestTelemetry.put(telemetry.droneId(), telemetry);
+                DroneTelemetry previous = latestTelemetry.get(telemetry.droneId());
+                if (previous == null || telemetry.reportedAtTick() >= previous.reportedAtTick()) {
+                    latestTelemetry.put(telemetry.droneId(), telemetry);
+                }
             } catch (IllegalArgumentException ignored) {
                 // Malformed or non-finite telemetry is discarded, never used for dispatch.
             }
@@ -54,12 +57,11 @@ public final class CentralSwarmCoordinator {
     }
 
     public Optional<Drone> selectDrone(List<Drone> candidates, Map<String, DroneRole> requiredRoles,
-                                       Map<String, GeoPoint> knownPositions, GeoPoint target,
-                                       double minimumEnergy, long nowTick, long maxTelemetryAge) {
+                                       GeoPoint target, double minimumEnergy,
+                                       long nowTick, long maxTelemetryAge) {
         if (!bus.centralLinkAvailable()) return Optional.empty();
         Objects.requireNonNull(candidates);
         Objects.requireNonNull(requiredRoles);
-        Objects.requireNonNull(knownPositions);
         Objects.requireNonNull(target);
         if (minimumEnergy < 0 || maxTelemetryAge < 0) throw new IllegalArgumentException("Invalid dispatch constraints");
 
@@ -73,11 +75,11 @@ public final class CentralSwarmCoordinator {
                     return telemetry != null && nowTick >= telemetry.reportedAtTick()
                             && nowTick - telemetry.reportedAtTick() <= maxTelemetryAge
                             && "AVAILABLE".equals(telemetry.operationalState())
-                            && knownPositions.containsKey(drone.id());
+                            && telemetry.energy() >= minimumEnergy;
                 })
                 .min(Comparator.comparingDouble((Drone drone) ->
-                        knownPositions.get(drone.id()).distanceTo(target)
-                                + (100.0 - drone.energy()) * 0.05)
+                        latestTelemetry.get(drone.id()).position().distanceTo(target)
+                                + (100.0 - latestTelemetry.get(drone.id()).energy()) * 0.05)
                         .thenComparing(Drone::id));
     }
 
