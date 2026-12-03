@@ -18,6 +18,14 @@ public record WeatherState(double windX, double windY, double precipitation,
         return new WeatherState(0, 0, 0, 100);
     }
 
+    /** Conservative upper bound across all possible route headings in this weather snapshot. */
+    public double maximumDirectionalEnergyMultiplier() {
+        double windPenalty = 0.30 * Math.min(1.0, Math.hypot(windX, windY));
+        double visibilityPenalty = visibilityKm >= 10 ? 0.0
+                : Math.min(0.5, (10.0 / visibilityKm - 1.0) * 0.05);
+        return 1.0 + windPenalty + (0.25 * precipitation) + visibilityPenalty;
+    }
+
     /** Energy multiplier for a route direction; headwind and poor weather increase cost. */
     public double energyMultiplier(double directionX, double directionY) {
         double length = Math.hypot(directionX, directionY);
