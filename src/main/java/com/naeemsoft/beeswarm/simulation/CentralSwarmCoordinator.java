@@ -75,7 +75,7 @@ public final class CentralSwarmCoordinator {
                             && "AVAILABLE".equals(telemetry.operationalState())
                             && knownPositions.containsKey(drone.id());
                 })
-                .min(Comparator.comparingDouble(drone ->
+                .min(Comparator.comparingDouble((Drone drone) ->
                         knownPositions.get(drone.id()).distanceTo(target)
                                 + (100.0 - drone.energy()) * 0.05)
                         .thenComparing(Drone::id));
