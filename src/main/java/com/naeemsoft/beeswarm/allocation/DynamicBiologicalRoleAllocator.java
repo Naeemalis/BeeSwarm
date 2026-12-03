@@ -13,7 +13,8 @@ public final class DynamicBiologicalRoleAllocator {
         Set<String> usedDrones = new HashSet<>();
         Set<String> usedTasks = new HashSet<>();
         List<TaskAssignment> assignments = new ArrayList<>();
-        for (TaskDemand task : demands.stream().sorted(Comparator.comparing(TaskDemand::taskId)).toList()) {
+        for (TaskDemand task : demands.stream().sorted(Comparator.comparingDouble(TaskDemand::demandLevel).reversed()
+                .thenComparing(TaskDemand::taskId)).toList()) {
             if (!usedTasks.add(task.taskId())) continue;
             drones.stream()
                     .filter(d -> !usedDrones.contains(d.id()))
