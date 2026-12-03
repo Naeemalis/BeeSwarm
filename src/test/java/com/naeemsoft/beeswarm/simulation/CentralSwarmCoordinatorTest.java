@@ -41,7 +41,6 @@ class CentralSwarmCoordinatorTest {
         assertFalse(coordinator.canDispatch());
         assertTrue(coordinator.selectDrone(List.of(drone("DR-OFFLINE", 90)),
                 Map.of("DR-OFFLINE", DroneRole.FORAGING),
-                Map.of("DR-OFFLINE", new GeoPoint(0, 0, 0)),
                 new GeoPoint(1, 0, 0), 20, 0, 2).isEmpty());
     }
 
@@ -58,14 +57,12 @@ class CentralSwarmCoordinatorTest {
 
         var selected = coordinator.selectDrone(List.of(far, near),
                 Map.of("DR-NEAR", DroneRole.FORAGING, "DR-FAR", DroneRole.FORAGING),
-                Map.of("DR-NEAR", new GeoPoint(2, 0, 0), "DR-FAR", new GeoPoint(8, 0, 0)),
                 new GeoPoint(0, 0, 0), 20, 1, 2);
         assertTrue(selected.isPresent());
         assertEquals("DR-NEAR", selected.get().id());
 
         assertTrue(coordinator.selectDrone(List.of(near),
                 Map.of("DR-NEAR", DroneRole.FORAGING),
-                Map.of("DR-NEAR", new GeoPoint(2, 0, 0)),
                 new GeoPoint(0, 0, 0), 20, 10, 2).isEmpty());
     }
 
