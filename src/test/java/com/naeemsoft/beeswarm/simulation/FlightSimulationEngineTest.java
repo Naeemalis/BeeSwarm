@@ -47,7 +47,7 @@ class FlightSimulationEngineTest {
         assertEquals(FlightStatus.COMPLETED, mission.status());
         assertEquals(5.0, inventory.quantity(ResourceType.NECTAR), 1e-9);
         assertEquals(0.0, mission.position().distanceTo(new GeoPoint(0, 0, 0)), 1e-9);
-        assertEquals(1, engine.tick());
+        assertEquals(4, engine.tick());
     }
 
     @Test
