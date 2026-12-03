@@ -57,4 +57,4 @@ gradle run
 - [Constraints and Risk Model](docs/CONSTRAINTS.md)
 
 ## Next development step
-Next: connect planned collection tasks to live resource-patch selection and flight mission dispatch, then add lifecycle population dynamics, a simulation event journal, and scenario-level resource productivity metrics. No physical-drone integration or merge to `main` is included.
+Next: add a mission outcome monitor that reconciles completed, aborted, and returning flights with task status, then measure delivered-resource productivity by group and implement lifecycle population dynamics and a simulation event journal. No physical-drone integration or merge to `main` is included.
