@@ -33,6 +33,7 @@ BeeSwarm is a Java-based, software-first simulation of a biologically inspired d
 - Central telemetry registry and dispatch selection using only fresh delivered position/energy reports; dispatch is blocked while the central link is down.
 - Demand-driven colony work planning: nectar, pollen, and water stock deficits become prioritized collection-trip tasks, with unsafe areas withheld from dispatch.
 - Integrated central work cycle: DBRAA allocation, dynamic hierarchical group formation, and performance metrics for task fulfillment, primary-role retention, energy, and allocation score.
+- Mission outcome monitoring reconciles dispatch records with every observed flight state (outbound, returning, completed, aborted, or rejected), and reports delivered quantities, energy expenditure, and success rates by dynamic group.
 - Resource mission orchestration binds each allocated task to the nearest seasonally available compatible resource patch, tries alternate sources when route or energy checks reject a candidate, and launches the assigned drone through the tick-based flight engine.
 - Dispatch outcomes distinguish launched and rejected tasks; failed dispatches release the drone assignment, while successful missions deposit collected resources only after returning to the hive.
 - Flight launch accepts a drone already assigned by DBRAA only when its assigned role matches the resource mission, closing the allocation-to-flight handoff.
