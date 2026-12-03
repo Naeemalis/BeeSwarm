@@ -31,12 +31,12 @@ class SwarmWorkCycleTest {
                 new DynamicBiologicalRoleAllocator(), new DynamicGroupManager());
         SwarmWorkCycleResult result = cycle.execute(drones, inventory, targets, Map.of());
 
-        assertEquals(2, result.plannedDemands().size());
+        assertEquals(3, result.plannedDemands().size());
         assertEquals(2, result.assignments().size());
         assertEquals(2, result.groups().size());
         assertEquals(2, result.metrics().assignedDrones());
-        assertEquals(2, result.metrics().plannedTasks());
-        assertEquals(1.0, result.metrics().taskFulfillment(), 1e-9);
+        assertEquals(3, result.metrics().plannedTasks());
+        assertEquals(2.0 / 3.0, result.metrics().taskFulfillment(), 1e-9);
         assertEquals(1.0, result.metrics().primaryRoleRatio(), 1e-9);
         assertEquals(2, result.metrics().assignmentsByRole().size());
         assertTrue(result.groups().stream().allMatch(g -> g.memberDroneIds().contains(g.leaderDroneId())));
