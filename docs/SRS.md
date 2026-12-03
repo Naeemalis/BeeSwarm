@@ -24,6 +24,9 @@ The system models virtual colonies and hives, drones, biological lifecycle, task
 - **FR-03 Lifecycle:** represent egg, larva, pupa, and adult stages. Only mature, operational adults may receive operational flight or collection tasks. Adult worker age stages remain flexible rather than rigid task restrictions.
 - **FR-04 Capabilities and roles:** each drone has capabilities and one primary role. Alternative roles require eligibility, capability, energy, and safety checks.
 - **FR-05 Work allocation:** central allocator evaluates demand, scores candidates, preserves primary roles when practical, and prevents conflicting assignments.
+- **FR-05a Colony stock planning:** convert nectar, pollen, and water deficits against configurable stock targets into bounded, prioritized collection-trip demands.
+- **FR-05b Safety-aware allocation:** unsafe resource conditions must prevent dispatch for the affected task type.
+- **FR-05c Work-cycle metrics:** report planned and assigned tasks, fulfillment, role retention, energy, allocation score, and dynamic group formation.
 - **FR-06 Dynamic groups:** form and reorganize task groups based on task, location, availability, and leadership requirements.
 - **FR-07 Resources:** represent nectar, pollen, water, and wax, including source availability, quality, depletion, storage, and use.
 - **FR-08 Geography and environment:** represent virtual terrain, obstacles, weather, water sources, flower fields, and hive locations.
