@@ -59,7 +59,7 @@ class MissionOutcomeMonitorTest {
 
         for (int i = 0; i < 3; i++) engine.step(inventory);
         MissionOutcomeReport completed = monitor.observe(engine);
-        String groupId = cycle.workCycle().groups().get(0).id();
+        String groupId = "cycle-0001/" + cycle.workCycle().groups().get(0).id();
 
         assertEquals(1, completed.completedMissions());
         assertEquals(0, completed.abortedMissions());
