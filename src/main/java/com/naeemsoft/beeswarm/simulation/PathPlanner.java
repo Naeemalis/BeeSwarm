@@ -30,6 +30,9 @@ public final class PathPlanner {
         int sy = (int) Math.round(start.y() / cellSize);
         int tx = (int) Math.round(destination.x() / cellSize);
         int ty = (int) Math.round(destination.y() / cellSize);
+        if ((sx == tx && sy == ty) || terrain.isBlocked(sx, sy) || terrain.isBlocked(tx, ty)) {
+            return (sx == tx && sy == ty) ? route(List.of(start, destination), weather) : null;
+        }
         int margin = Math.max(20, Math.abs(tx - sx) + Math.abs(ty - sy) + 5);
         int minX = Math.min(sx, tx) - margin, maxX = Math.max(sx, tx) + margin;
         int minY = Math.min(sy, ty) - margin, maxY = Math.max(sy, ty) + margin;
