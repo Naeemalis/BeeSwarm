@@ -30,7 +30,7 @@ public record WeatherState(double windX, double windY, double precipitation,
                 headwind = Math.max(0, -alignment) * Math.min(1, windLength);
             }
         }
-        double visibilityPenalty = Math.min(0.5, 1.0 / visibilityKm);
+        double visibilityPenalty = visibilityKm >= 10 ? 0.0 : Math.min(0.5, (10.0 / visibilityKm - 1.0) * 0.05);
         return 1.0 + (0.30 * headwind) + (0.25 * precipitation) + visibilityPenalty;
     }
 }
