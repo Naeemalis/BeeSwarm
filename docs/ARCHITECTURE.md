@@ -31,7 +31,7 @@ src/main/java/com/naeemsoft/beeswarm/
   hive/         Hive model
   lifecycle/    Biological lifecycle rules and engine
   resources/    ResourceType and ResourceInventory
-  simulation/   ResourcePatch, SimulationConfig, WeatherState, PlannedRoute, PathPlanner, TripResult, ResourceCollectionEngine, FlightMission, FlightSimulationEngine
+  simulation/   ResourcePatch, SimulationConfig, WeatherState, PlannedRoute, PathPlanner, FlightMission, FlightSimulationEngine, CentralCommunicationBus, CentralSwarmCoordinator
   BeeSwarmApplication.java
 src/test/java/com/naeemsoft/beeswarm/
   allocation/   hybrid allocation tests
