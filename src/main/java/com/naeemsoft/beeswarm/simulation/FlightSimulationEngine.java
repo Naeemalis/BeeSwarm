@@ -7,7 +7,6 @@ import com.naeemsoft.beeswarm.geography.TerrainMap;
 import com.naeemsoft.beeswarm.resources.ResourceInventory;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -88,8 +87,14 @@ public final class FlightSimulationEngine {
         Set<Integer> held = new HashSet<>();
         List<GeoPoint> acceptedPositions = new ArrayList<>();
         for (int i = 0; i < active.size(); i++) {
-            boolean conflict = acceptedPositions.stream()
-                    .anyMatch(position -> position.distanceTo(proposed.get(i)) < minimumSeparation);
+            GeoPoint candidate = proposed.get(i);
+            boolean conflict = false;
+            for (GeoPoint accepted : acceptedPositions) {
+                if (accepted.distanceTo(candidate) < minimumSeparation) {
+                    conflict = true;
+                    break;
+                }
+            }
             if (conflict) {
                 held.add(i);
             } else {
