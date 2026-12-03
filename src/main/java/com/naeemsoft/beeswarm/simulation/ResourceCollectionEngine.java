@@ -16,17 +16,24 @@ public final class ResourceCollectionEngine {
     private final PathPlanner pathPlanner;
     private final TerrainMap terrain;
     private final WeatherState weather;
+    private final Season season;
 
     /** Backward-compatible constructor: flat terrain and calm weather. */
     public ResourceCollectionEngine(SimulationConfig config) {
-        this(config, new TerrainMap(1.0), WeatherState.calm());
+        this(config, new TerrainMap(1.0), WeatherState.calm(), Season.SPRING);
     }
 
     public ResourceCollectionEngine(SimulationConfig config, TerrainMap terrain, WeatherState weather) {
+        this(config, terrain, weather, Season.SPRING);
+    }
+
+    public ResourceCollectionEngine(SimulationConfig config, TerrainMap terrain,
+                                    WeatherState weather, Season season) {
         this.config = Objects.requireNonNull(config);
         this.pathPlanner = new PathPlanner();
         this.terrain = Objects.requireNonNull(terrain);
         this.weather = Objects.requireNonNull(weather);
+        this.season = Objects.requireNonNull(season);
     }
 
     public List<TripResult> collect(GeoPoint hiveLocation, List<Drone> drones,
@@ -44,7 +51,7 @@ public final class ResourceCollectionEngine {
         List<TripResult> results = new ArrayList<>();
         int droneIndex = 0;
         for (ResourcePatch patch : orderedPatches) {
-            if (patch.quantity() <= 0 || available.isEmpty()) continue;
+            if (patch.availableQuantity(season) <= 0 || available.isEmpty()) continue;
             DroneRole role = roleFor(patch);
             Drone selected = null;
             for (int i = 0; i < available.size(); i++) {
@@ -73,7 +80,7 @@ public final class ResourceCollectionEngine {
                         "Insufficient energy reserve for safe return under current route and weather"));
                 continue;
             }
-            double collected = patch.harvest(config.collectionPerTrip());
+            double collected = patch.harvest(config.collectionPerTrip(), season);
             if (collected <= 0) {
                 results.add(new TripResult(selected.id(), patch.id(), patch.type(), roundTripDistance, 0, 0, false, "Resource source depleted"));
                 continue;
