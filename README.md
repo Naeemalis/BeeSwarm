@@ -27,10 +27,13 @@ BeeSwarm is a Java-based, software-first simulation of a biologically inspired d
 - Weather snapshot with wind, precipitation, and visibility effects; round-trip wind cost averages outbound and inbound conditions.
 - Seasonal nectar, pollen, and water availability profiles for spring, summer, autumn, and winter.
 - Tick-based flight simulation with per-step position updates, incremental energy use, outbound/return mission states, and cargo delivery only after arrival at the hive.
-- Deterministic near-collision yielding, full round-trip energy reserve checks, and idle drone rest/recovery.
+- Synchronized 3D trajectory separation checks to prevent crossing-path collisions, with deterministic right-of-way and stationary-yield handling.
+- Emergency low-energy return without harvesting, full round-trip reserve checks, and idle drone rest/recovery.
+- Central communication bus with configurable tick latency, reproducible packet loss, and simulated central-link outages.
+- Central telemetry registry and dispatch selection using only fresh delivered position/energy reports; dispatch is blocked while the central link is down.
 - CLI scenario demonstrates task allocation, resource trips, continuous flight ticks, return delivery, and rest.
 - Wax is explicitly not treated as a field resource; it is produced in the hive.
-- Automated tests for lifecycle, allocation, groups, inventory, and safe resource trips.
+- Automated tests for lifecycle, allocation, groups, inventory, safe resource trips, collision trajectories, communication latency/loss, telemetry freshness, and emergency return.
 
 
 ## Build and run
@@ -48,4 +51,4 @@ gradle run
 - [Constraints and Risk Model](docs/CONSTRAINTS.md)
 
 ## Next development step
-Next: add a simulation event journal, dynamic weather/hazard changes, richer 3D flight and collision physics, and seasonal resource regeneration. No physical-drone integration or merge to `main` is included.
+Next: integrate central telemetry dispatch with the mission scheduler, add a simulation event journal and scenario metrics, then introduce dynamic weather/hazard changes and richer flight physics. No physical-drone integration or merge to `main` is included.
