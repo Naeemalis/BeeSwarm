@@ -80,10 +80,19 @@ The central allocator supplies current task assignments. The group manager group
 - Idle available adult drones can execute a rest/recovery step; energy is capped at 100.
 - The current movement model is waypoint-based and does not yet model acceleration, inertia, rotor dynamics, wind drift, altitude clearance envelopes, or dynamic obstacle updates.
 
-## 11. Safety and failure behavior
-If central connectivity is lost, drones do not accept new central tasks. Unsafe tasks are paused, hazards avoided, and safe return/reconnection follows scenario settings. This preserves centralized control while providing local safe behavior.
+## 11. Central communication and dispatch
+- `CentralCommunicationBus` models typed messages, tick latency, seeded packet loss, and central-link availability.
+- `CentralSwarmCoordinator` accepts only delivered telemetry and rejects stale reports for dispatch decisions.
+- New central dispatch is blocked during a central-link outage. The current outage model does not yet provide a fully autonomous decentralized control mode.
 
-## 12. Known limitations and next work
-The current trip engine now uses terrain-aware routes and weather-adjusted energy estimates, but it still does not update drone coordinates over time or simulate flight dynamics, collision avoidance, rest cycles, or communication loss. Seasonal resource regeneration and flower phenology remain future work.
+## 12. Demand-driven colony work cycle
+- `ColonyWorkPlanner` compares nectar, pollen, and water inventory against configurable colony stock targets.
+- Each planned collection trip becomes a prioritized `TaskDemand`; the trip count is bounded by scenario configuration.
+- Unsafe resource conditions are represented by per-resource safety levels and are rejected by DBRAA hard eligibility gates.
+- Wax is deliberately excluded from field collection demand because it is produced within the hive.
+- `SwarmWorkCycle` runs planning, central DBRAA allocation, dynamic hierarchical group formation, and performance calculation as one repeatable unit.
+- `SwarmPerformanceMetrics` reports planned/assigned tasks, eligible/assigned drones, fulfillment ratio, primary-role retention, average assigned energy, average allocation score, group count, and assignments by role.
+- These metrics describe allocation outcomes; actual delivered resource productivity is not yet measured by this work-cycle layer.
 
-Next: simulation clock and event journal, dynamic weather and hazard events, seasonal resource regeneration, richer collision/flight physics, and scenario metrics. Visualization follows core validation. Physical-drone integration requires a separate safety review.
+## 13. Known limitations and next work
+Planned tasks are not yet bound automatically to specific resource patches or launched as flight missions by the work-cycle coordinator. A full event journal, dynamic population birth/development, hive consumption and wax-production accounting, dynamic weather/hazard updates, and scenario-level delivered-resource productivity remain future work. Flight remains a simplified waypoint-based simulation rather than validated physical flight dynamics. Visualization follows core validation; physical-drone integration requires a separate safety review.
