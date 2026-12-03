@@ -26,10 +26,12 @@ BeeSwarm is a Java-based, software-first simulation of a biologically inspired d
 - Sparse terrain grid with elevation and obstacle cells; diagonal corner-cutting is prevented.
 - Weather snapshot with wind, precipitation, and visibility effects; round-trip wind cost averages outbound and inbound conditions.
 - Seasonal nectar, pollen, and water availability profiles for spring, summer, autumn, and winter.
-- Unit tests for obstacle avoidance, blocked destinations, and adverse weather energy overhead.
+- Tick-based flight simulation with per-step position updates, incremental energy use, outbound/return mission states, and cargo delivery only after arrival at the hive.
+- Deterministic near-collision yielding, full round-trip energy reserve checks, and idle drone rest/recovery.
+- CLI scenario demonstrates task allocation, resource trips, continuous flight ticks, return delivery, and rest.
 - Wax is explicitly not treated as a field resource; it is produced in the hive.
 - Automated tests for lifecycle, allocation, groups, inventory, and safe resource trips.
-- CLI scenario demonstrates task allocation and collection trips.
+
 
 ## Build and run
 Requires JDK 21 and Gradle.
@@ -46,4 +48,4 @@ gradle run
 - [Constraints and Risk Model](docs/CONSTRAINTS.md)
 
 ## Next development step
-Add terrain-aware routing, weather and hazard effects, explicit drone position/state transitions, rest and energy recovery, and a full simulation clock/event log. No physical-drone integration or merge to `main` is included.
+Next: add a simulation event journal, dynamic weather/hazard changes, richer 3D flight and collision physics, and seasonal resource regeneration. No physical-drone integration or merge to `main` is included.
