@@ -103,8 +103,9 @@ public final class ResourceMissionOrchestrator {
             case FORAGING -> ResourceType.NECTAR;
             case POLLEN_COLLECTION -> ResourceType.POLLEN;
             case WATER_COLLECTION -> ResourceType.WATER;
-            case WAX_PRODUCTION -> throw new IllegalArgumentException(
-                    "Wax production is an in-hive task, not an environmental flight mission");
+            case WAX_PRODUCTION, HIVE_MAINTENANCE, GUARDING, NURSING, SCOUTING ->
+                    throw new IllegalArgumentException(
+                            "Role " + role + " is not an environmental collection flight mission");
         };
     }
 }
