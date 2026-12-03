@@ -21,7 +21,7 @@ public final class PathPlanner {
         if (start == null || destination == null || terrain == null || weather == null) {
             throw new NullPointerException("Route inputs cannot be null");
         }
-        if (!terrain.hasObstacles()) {
+        if (!terrain.hasTerrainData()) {
             return route(List.of(start, destination), weather);
         }
 
