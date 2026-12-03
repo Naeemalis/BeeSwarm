@@ -31,7 +31,7 @@ src/main/java/com/naeemsoft/beeswarm/
   hive/         Hive model
   lifecycle/    Biological lifecycle rules and engine
   resources/    ResourceType and ResourceInventory
-  simulation/   ResourcePatch, SimulationConfig, WeatherState, PlannedRoute, PathPlanner, TripResult, ResourceCollectionEngine
+  simulation/   ResourcePatch, SimulationConfig, WeatherState, PlannedRoute, PathPlanner, TripResult, ResourceCollectionEngine, FlightMission, FlightSimulationEngine
   BeeSwarmApplication.java
 src/test/java/com/naeemsoft/beeswarm/
   allocation/   hybrid allocation tests
@@ -71,10 +71,19 @@ The central allocator supplies current task assignments. The group manager group
 - These weather coefficients are engineering assumptions for scenario comparison, not validated aerodynamic or biological measurements.
 - The current model does not yet simulate continuous movement, flight time, gust dynamics, temperature, or weather changes during a trip.
 
-## 10. Safety and failure behavior
+## 10. Tick-based flight movement
+- `FlightSimulationEngine` advances active missions in discrete global ticks using a configured maximum travel distance per tick.
+- Each mission tracks its drone, current position, route waypoint, outbound/return state, distance, energy expenditure, and delivered cargo.
+- Launch is rejected unless the drone is a mature available adult with the required capability and enough energy for a conservative round-trip reserve.
+- Energy is consumed incrementally as the drone moves; cargo is harvested at the source and deposited in the hive inventory only after return.
+- Collision arbitration is deterministic by drone ID: a later proposed position yields when it conflicts with an already accepted position. This is a simplified separation model, not full 3D collision physics.
+- Idle available adult drones can execute a rest/recovery step; energy is capped at 100.
+- The current movement model is waypoint-based and does not yet model acceleration, inertia, rotor dynamics, wind drift, altitude clearance envelopes, or dynamic obstacle updates.
+
+## 11. Safety and failure behavior
 If central connectivity is lost, drones do not accept new central tasks. Unsafe tasks are paused, hazards avoided, and safe return/reconnection follows scenario settings. This preserves centralized control while providing local safe behavior.
 
-## 11. Known limitations and next work
+## 12. Known limitations and next work
 The current trip engine now uses terrain-aware routes and weather-adjusted energy estimates, but it still does not update drone coordinates over time or simulate flight dynamics, collision avoidance, rest cycles, or communication loss. Seasonal resource regeneration and flower phenology remain future work.
 
-Next: seasonal resource availability and regeneration, explicit drone movement and simulation clock, environment/hazard events, energy recovery, and scenario metrics. Visualization follows core validation. Physical-drone integration requires a separate safety review.
+Next: simulation clock and event journal, dynamic weather and hazard events, seasonal resource regeneration, richer collision/flight physics, and scenario metrics. Visualization follows core validation. Physical-drone integration requires a separate safety review.
