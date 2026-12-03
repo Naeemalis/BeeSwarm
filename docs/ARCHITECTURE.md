@@ -94,5 +94,13 @@ The central allocator supplies current task assignments. The group manager group
 - `SwarmPerformanceMetrics` reports planned/assigned tasks, eligible/assigned drones, fulfillment ratio, primary-role retention, average assigned energy, average allocation score, group count, and assignments by role.
 - These metrics describe allocation outcomes; actual delivered resource productivity is not yet measured by this work-cycle layer.
 
-## 13. Known limitations and next work
-Planned tasks are not yet bound automatically to specific resource patches or launched as flight missions by the work-cycle coordinator. A full event journal, dynamic population birth/development, hive consumption and wax-production accounting, dynamic weather/hazard updates, and scenario-level delivered-resource productivity remain future work. Flight remains a simplified waypoint-based simulation rather than validated physical flight dynamics. Visualization follows core validation; physical-drone integration requires a separate safety review.
+## 13. Resource mission orchestration
+- `ResourceMissionOrchestrator` takes the output of the central work cycle and binds each allocated collection task to an environmental patch of the matching resource type.
+- Candidate patches are filtered by seasonal availability and ranked by hive-to-source distance, with stable source-ID tie-breaking.
+- The orchestrator tries the next candidate if a nearer patch is rejected by route or energy validation.
+- A drone assigned by DBRAA may enter the flight engine only when its current assigned role matches the source resource role. The flight engine does not double-assign that drone.
+- If no source can be launched, the assignment is released and a rejected `MissionDispatch` records the reason. Successful launches are retained in the result for monitoring.
+- The existing flight engine remains authoritative for path planning, energy consumption, collision yielding, harvesting, return, and inventory delivery. Source depletion and hive deposit are not performed by the orchestrator.
+
+## 14. Known limitations and next work
+Mission launch is now connected to allocation, but there is not yet a persistent mission outcome monitor that updates task state across later ticks, handles retries after aborts, or measures delivered-resource productivity by group. A full event journal, dynamic population birth/development, hive consumption and wax-production accounting, and dynamic weather/hazard updates remain future work. Flight remains a simplified waypoint-based simulation rather than validated physical flight dynamics. Visualization follows core validation; physical-drone integration requires a separate safety review.
