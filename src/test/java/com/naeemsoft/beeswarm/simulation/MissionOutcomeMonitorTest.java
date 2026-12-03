@@ -83,7 +83,7 @@ class MissionOutcomeMonitorTest {
         monitor.register(cycle, engine.tick());
 
         MissionOutcomeReport report = monitor.report(0);
-        String groupId = cycle.workCycle().groups().get(0).id();
+        String groupId = "cycle-0001/" + cycle.workCycle().groups().get(0).id();
         assertEquals(1, report.rejectedDispatches());
         assertEquals(MissionOutcomeStatus.DISPATCH_REJECTED, report.outcomes().get(0).status());
         assertEquals(1, report.groupMetrics().get(groupId).rejectedDispatches());
@@ -104,7 +104,7 @@ class MissionOutcomeMonitorTest {
 
         engine.step(inventory);
         MissionOutcomeReport report = monitor.observe(engine);
-        String groupId = cycle.workCycle().groups().get(0).id();
+        String groupId = "cycle-0001/" + cycle.workCycle().groups().get(0).id();
 
         assertEquals(1, report.abortedMissions());
         assertEquals(0, report.completedMissions());
@@ -113,4 +113,29 @@ class MissionOutcomeMonitorTest {
         assertEquals(1, report.groupMetrics().get(groupId).abortedMissions());
         assertEquals(0, report.groupMetrics().get(groupId).deliveredQuantity(), 1e-9);
     }
+
+    @Test
+    void namespacesRepeatedPlannerTaskIdsAcrossSeparateWorkCycles() {
+        ResourceInventory inventory = new ResourceInventory();
+        FlightSimulationEngine engine = engine();
+        ResourcePatch patchA = new ResourcePatch("PATCH-CYCLE-A", ResourceType.NECTAR,
+                new GeoPoint(4, 0, 0), 20);
+        ResourcePatch patchB = new ResourcePatch("PATCH-CYCLE-B", ResourceType.NECTAR,
+                new GeoPoint(5, 0, 0), 20);
+        OrchestratedWorkCycleResult first = launch(forager("DR-CYCLE-A"), inventory,
+                engine, List.of(patchA));
+        OrchestratedWorkCycleResult second = launch(forager("DR-CYCLE-B"), inventory,
+                engine, List.of(patchB));
+        MissionOutcomeMonitor monitor = new MissionOutcomeMonitor();
+
+        monitor.register(first, engine.tick());
+        monitor.register(second, engine.tick());
+        MissionOutcomeReport report = monitor.report(engine.tick());
+
+        assertEquals(2, report.outcomes().size());
+        assertEquals(2, report.groupMetrics().size());
+        assertTrue(report.outcomes().stream().anyMatch(o -> o.taskId().startsWith("cycle-0001/")));
+        assertTrue(report.outcomes().stream().anyMatch(o -> o.taskId().startsWith("cycle-0002/")));
+    }
+
 }
