@@ -20,7 +20,7 @@ public final class DynamicGroupManager {
         Map<DroneRole, List<Drone>> membersByRole = new LinkedHashMap<>();
         for (TaskAssignment assignment : assignments) {
             Drone drone = byId.get(assignment.droneId());
-            if (drone != null) membersByRole.computeIfAbsent(assignment.role(), ignored -> new ArrayList<>()).add(drone);
+            if (drone != null) membersByRole.computeIfAbsent(assignment.assignedRole(), ignored -> new ArrayList<>()).add(drone);
         }
         List<SwarmGroup> groups = new ArrayList<>();
         membersByRole.forEach((role, members) -> {
