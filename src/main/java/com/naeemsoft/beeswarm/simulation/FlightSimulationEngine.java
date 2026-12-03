@@ -49,13 +49,17 @@ public final class FlightSimulationEngine {
         Objects.requireNonNull(hiveLocation);
         Objects.requireNonNull(source);
         Objects.requireNonNull(inventory);
-        if (!drone.isOperationalAdult()) throw new IllegalStateException("Only available mature adult drones can fly");
+        DroneRole role = roleFor(source);
+        boolean alreadyAllocated = drone.status() == com.naeemsoft.beeswarm.domain.OperationalStatus.ASSIGNED
+                && drone.currentRole() == role;
+        if (!drone.isOperationalAdult() && !alreadyAllocated) {
+            throw new IllegalStateException("Only available or correctly allocated mature adult drones can fly");
+        }
         if (source.availableQuantity(season) <= 0) throw new IllegalStateException("Resource source is unavailable this season");
         if (missions.stream().anyMatch(m -> m.drone() == drone
                 && (m.status() == FlightStatus.OUTBOUND || m.status() == FlightStatus.RETURNING))) {
             throw new IllegalStateException("Drone already has an active mission");
         }
-        DroneRole role = roleFor(source);
         if (!drone.canPerform(role)) throw new IllegalStateException("Drone lacks capability for " + role);
 
         PlannedRoute outbound = planner.plan(hiveLocation, source.location(), terrain, weather);
@@ -67,7 +71,7 @@ public final class FlightSimulationEngine {
         if (drone.energy() - reserveCost < config.minimumReturnEnergy()) {
             throw new IllegalStateException("Insufficient energy for complete mission and safe-return reserve");
         }
-        drone.assign(role);
+        if (!alreadyAllocated) drone.assign(role);
         FlightMission mission = new FlightMission(drone, source, config.collectionPerTrip(),
                 hiveLocation, outbound.waypoints());
         missions.add(mission);
