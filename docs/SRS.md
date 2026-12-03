@@ -1,18 +1,18 @@
 # BeeSwarm — Software Requirements Specification
 
 ## 1. Purpose
-Define a software simulation for a honeybee-inspired drone colony. A simulated bee is represented by one drone entity; there is no separate bee agent.
+Define a Java software simulation for a honeybee-inspired drone colony. A simulated bee is represented by one drone entity; there is no separate bee agent.
 
 ## 2. Scope
-The initial release models one or more virtual hives, drones, biological lifecycle, task allocation, resource sites, environmental conditions, communication events, constraints, and safe recovery. It does not control physical aircraft.
+The system models virtual colonies and hives, drones, biological lifecycle, task allocation, resource sites, environmental conditions, communication events, constraints, and safe recovery. The initial release does not control physical aircraft.
 
 ## 3. Approved operating model
 
 | Concern | Decision |
 |---|---|
 | Initial mode | Software simulation |
-| Command | Centralized |
-| Coordination | Centralized |
+| Implementation language | Java |
+| Command and coordination | Centralized |
 | Group leadership | Hierarchical |
 | Group formation | Dynamic |
 | Work roles | Hybrid: primary role plus qualified alternatives |
@@ -21,15 +21,15 @@ The initial release models one or more virtual hives, drones, biological lifecyc
 ## 4. Functional requirements
 - **FR-01 Colony and hive:** represent colonies and one or more hives, including capacity, inventory, and condition.
 - **FR-02 Drone identity:** stable unique identity independent of lifecycle stage, role, group, or assignment.
-- **FR-03 Lifecycle:** represent egg, larva, pupa, and adult stages. Only mature, operational adults may receive flight or collection tasks. Adult worker age stages are flexible, not hard-coded task restrictions.
+- **FR-03 Lifecycle:** represent egg, larva, pupa, and adult stages. Only mature, operational adults may receive operational flight or collection tasks. Adult worker age stages remain flexible rather than rigid task restrictions.
 - **FR-04 Capabilities and roles:** each drone has capabilities and one primary role. Alternative roles require eligibility, capability, energy, and safety checks.
-- **FR-05 Work allocation:** central allocator evaluates demand, scores candidates, preserves primary roles when practical, and avoids conflicting assignments.
+- **FR-05 Work allocation:** central allocator evaluates demand, scores candidates, preserves primary roles when practical, and prevents conflicting assignments.
 - **FR-06 Dynamic groups:** form and reorganize task groups based on task, location, availability, and leadership requirements.
 - **FR-07 Resources:** represent nectar, pollen, water, and wax, including source availability, quality, depletion, storage, and use.
 - **FR-08 Geography and environment:** represent virtual terrain, obstacles, weather, water sources, flower fields, and hive locations.
 - **FR-09 Communication:** represent messages, delay, loss, link availability, and central-link failure.
 - **FR-10 Constraints and safety:** detect biological, environmental, resource, technical, communication, operational, and colony-level constraints. Responses prioritize pause, avoidance, safe return, reassignment, and recovery.
-- **FR-11 Observability:** record assignments, lifecycle transitions, resource changes, constraint events, and task outcomes.
+- **FR-11 Observability:** record assignments, lifecycle transitions, resource changes, constraint events, and task outcomes, including decision rationale.
 - **FR-12 Reproducibility:** support configurable random seeds for repeatable scenarios.
 
 ## 5. Non-functional requirements
@@ -43,7 +43,14 @@ The initial release models one or more virtual hives, drones, biological lifecyc
 ## 6. Safety boundaries
 Threat handling is limited to detection, alerting, risk assessment, avoidance, safe return, isolation of contaminated resources, and recovery. No offensive targeting or attacks.
 
-## 7. Initial acceptance criteria
+## 7. Implemented foundation (initial code baseline)
+- Java 21 Gradle project structure and JUnit 5 test configuration.
+- Drone, lifecycle stage, operational status, role, task demand, and assignment models.
+- Configurable lifecycle timing and a first lifecycle progression engine.
+- DBRAA baseline scoring weights and central hybrid-role allocation.
+- Command-line allocation example and initial automated tests.
+
+## 8. Initial acceptance criteria
 1. Create a colony, hive, and configurable drone population.
 2. Advance lifecycle time and verify development transitions.
 3. Prevent immature or unavailable drones from receiving operational assignments.
