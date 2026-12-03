@@ -90,5 +90,6 @@ class FlightSimulationEngineTest {
         engine.restAvailableDrones(List.of(drone));
 
         assertEquals(94, drone.energy(), 1e-9);
+        assertEquals(OperationalStatus.AVAILABLE, drone.status());
     }
 }
