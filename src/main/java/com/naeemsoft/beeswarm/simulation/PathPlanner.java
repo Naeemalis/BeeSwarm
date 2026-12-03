@@ -62,6 +62,10 @@ public final class PathPlanner {
                 int nx = current.x() + direction[0], ny = current.y() + direction[1];
                 if (nx < minX || nx > maxX || ny < minY || ny > maxY
                         || terrain.isBlocked(nx, ny)) continue;
+                // Do not cut diagonally through the corner of an obstacle.
+                if (direction[0] != 0 && direction[1] != 0
+                        && (terrain.isBlocked(current.x() + direction[0], current.y())
+                        || terrain.isBlocked(current.x(), current.y() + direction[1]))) continue;
                 double step = Math.hypot(direction[0], direction[1]) * cellSize;
                 double rise = terrain.elevationAt(nx, ny) - terrain.elevationAt(current.x(), current.y());
                 double nextCost = currentCost + Math.hypot(step, rise);
@@ -97,7 +101,10 @@ public final class PathPlanner {
             GeoPoint a = points.get(i - 1), b = points.get(i);
             double segment = a.distanceTo(b);
             distance += segment;
-            weightedMultiplier += segment * weather.energyMultiplier(b.x() - a.x(), b.y() - a.y());
+            double dx = b.x() - a.x(), dy = b.y() - a.y();
+            double outbound = weather.energyMultiplier(dx, dy);
+            double inbound = weather.energyMultiplier(-dx, -dy);
+            weightedMultiplier += segment * ((outbound + inbound) / 2.0);
         }
         double multiplier = distance == 0 ? weather.energyMultiplier(0, 0)
                 : Math.max(1, weightedMultiplier / distance);
