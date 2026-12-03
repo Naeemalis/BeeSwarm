@@ -76,10 +76,10 @@ class ResourceMissionOrchestratorTest {
 
     @Test
     void triesNextSourceWhenNearestSourceCannotMeetFlightEnergyReserve() {
-        Drone drone = forager("DR-ORCH-3", 90);
+        Drone drone = forager("DR-ORCH-3", 25);
         GeoPoint hive = new GeoPoint(0, 0, 0);
         ResourcePatch unreachable = new ResourcePatch("PATCH-TOO-FAR", ResourceType.NECTAR,
-                new GeoPoint(500, 0, 0), 20);
+                new GeoPoint(100, 0, 0), 20);
         ResourcePatch reachable = new ResourcePatch("PATCH-REACHABLE", ResourceType.NECTAR,
                 new GeoPoint(4, 0, 0), 20);
         OrchestratedWorkCycleResult result = orchestrator().execute(List.of(drone),
