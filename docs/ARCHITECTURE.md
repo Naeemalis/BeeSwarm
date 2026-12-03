@@ -102,5 +102,12 @@ The central allocator supplies current task assignments. The group manager group
 - If no source can be launched, the assignment is released and a rejected `MissionDispatch` records the reason. Successful launches are retained in the result for monitoring.
 - The existing flight engine remains authoritative for path planning, energy consumption, collision yielding, harvesting, return, and inventory delivery. Source depletion and hive deposit are not performed by the orchestrator.
 
+## 14. Mission outcome monitoring and productivity
+- `MissionOutcomeMonitor` registers each task dispatch against its launched `FlightMission`, preserving the task and dynamic-group relationship.
+- Call `observe(flightEngine)` after each simulation tick to refresh task-level state and produce an immutable colony-wide report.
+- A mission contributes delivered-resource productivity only after `FlightStatus.COMPLETED`; collected cargo on an aborted return is not counted as delivered.
+- Group metrics include launched mission count, completed and aborted missions, rejected dispatches, success rate, delivered quantity by resource, and energy spent.
+- Dispatch rejection is retained as a task outcome and attributed to the assigned group when group membership is known.
+
 ## 14. Known limitations and next work
 Mission launch is now connected to allocation, but there is not yet a persistent mission outcome monitor that updates task state across later ticks, handles retries after aborts, or measures delivered-resource productivity by group. A full event journal, dynamic population birth/development, hive consumption and wax-production accounting, and dynamic weather/hazard updates remain future work. Flight remains a simplified waypoint-based simulation rather than validated physical flight dynamics. Visualization follows core validation; physical-drone integration requires a separate safety review.
