@@ -63,7 +63,7 @@ public final class FlightSimulationEngine {
         if (outbound == null || inbound == null) throw new IllegalStateException("No safe outbound and return route");
         double reserveCost = (outbound.distance() + inbound.distance())
                 * config.energyPerDistanceUnit()
-                * Math.max(outbound.energyMultiplier(), inbound.energyMultiplier());
+                * weather.maximumDirectionalEnergyMultiplier();
         if (drone.energy() - reserveCost < config.minimumReturnEnergy()) {
             throw new IllegalStateException("Insufficient energy for complete mission and safe-return reserve");
         }
@@ -83,13 +83,17 @@ public final class FlightSimulationEngine {
         List<GeoPoint> proposed = new ArrayList<>();
         for (FlightMission mission : active) proposed.add(proposeNext(mission));
 
+        // Deterministic right-of-way: missions are ordered by drone ID. A later
+        // drone yields if its proposed position conflicts with an accepted move.
         Set<Integer> held = new HashSet<>();
+        List<GeoPoint> acceptedPositions = new ArrayList<>();
         for (int i = 0; i < active.size(); i++) {
-            for (int j = i + 1; j < active.size(); j++) {
-                if (proposed.get(i).distanceTo(proposed.get(j)) < minimumSeparation) {
-                    held.add(i);
-                    held.add(j);
-                }
+            boolean conflict = acceptedPositions.stream()
+                    .anyMatch(position -> position.distanceTo(proposed.get(i)) < minimumSeparation);
+            if (conflict) {
+                held.add(i);
+            } else {
+                acceptedPositions.add(proposed.get(i));
             }
         }
 
