@@ -4,7 +4,7 @@ import com.naeemsoft.beeswarm.geography.GeoPoint;
 import com.naeemsoft.beeswarm.resources.ResourceType;
 import java.util.Objects;
 
-/** Mutable finite resource deposit in the simulated environment. */
+/** A finite environmental deposit. Wax is produced by adult workers, not harvested from a field. */
 public final class ResourcePatch {
     private final String id;
     private final ResourceType type;
@@ -15,6 +15,7 @@ public final class ResourcePatch {
         this.id = Objects.requireNonNull(id);
         this.type = Objects.requireNonNull(type);
         this.location = Objects.requireNonNull(location);
+        if (type == ResourceType.WAX) throw new IllegalArgumentException("Wax is produced in the hive, not collected from an environmental patch");
         if (id.isBlank() || !Double.isFinite(quantity) || quantity < 0) throw new IllegalArgumentException("Invalid resource patch");
         this.quantity = quantity;
     }
