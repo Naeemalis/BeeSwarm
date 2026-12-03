@@ -46,6 +46,10 @@ public final class TerrainMap {
         return cells.values().stream().anyMatch(TerrainCell::blocked);
     }
 
+    public synchronized boolean hasTerrainData() {
+        return !cells.isEmpty();
+    }
+
     private static long key(int x, int y) {
         return ((long) x << 32) ^ (y & 0xffffffffL);
     }
