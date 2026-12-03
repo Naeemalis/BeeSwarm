@@ -16,6 +16,7 @@ import java.util.Objects;
  * A resource counts as delivered only when the flight engine reports COMPLETED.
  */
 public final class MissionOutcomeMonitor {
+    private long cycleSequence;
     private final Map<FlightMission, String> taskIdsByMission = new IdentityHashMap<>();
     private final Map<FlightMission, String> groupIdsByMission = new IdentityHashMap<>();
     private final Map<String, MissionOutcome> outcomesByTask = new LinkedHashMap<>();
@@ -23,15 +24,18 @@ public final class MissionOutcomeMonitor {
     public synchronized void register(OrchestratedWorkCycleResult result, long currentTick) {
         Objects.requireNonNull(result);
         if (currentTick < 0) throw new IllegalArgumentException("Tick cannot be negative");
+        String cycleId = "cycle-" + String.format("%04d", ++cycleSequence);
         Map<String, String> groupByDrone = new LinkedHashMap<>();
         for (SwarmGroup group : result.workCycle().groups()) {
-            for (String droneId : group.memberDroneIds()) groupByDrone.put(droneId, group.id());
+            for (String droneId : group.memberDroneIds()) {
+                groupByDrone.put(droneId, cycleId + "/" + group.id());
+            }
         }
 
         int missionIndex = 0;
         for (MissionDispatch dispatch : result.dispatches()) {
             if (!dispatch.launched()) {
-                putNew(new MissionOutcome(dispatch.taskId(), dispatch.droneId(),
+                putNew(new MissionOutcome(cycleId + "/" + dispatch.taskId(), dispatch.droneId(),
                         groupByDrone.get(dispatch.droneId()), null, dispatch.resourceType(),
                         MissionOutcomeStatus.DISPATCH_REJECTED, dispatch.detail(),
                         currentTick, currentTick, 0, 0, 0, 0));
@@ -42,9 +46,10 @@ public final class MissionOutcomeMonitor {
                     || !mission.source().id().equals(dispatch.sourceId())) {
                 throw new IllegalArgumentException("Dispatch and launched mission ordering do not match");
             }
-            taskIdsByMission.put(mission, dispatch.taskId());
+            String trackedTaskId = cycleId + "/" + dispatch.taskId();
+            taskIdsByMission.put(mission, trackedTaskId);
             groupIdsByMission.put(mission, groupByDrone.get(dispatch.droneId()));
-            putNew(snapshot(mission, dispatch.taskId(), groupByDrone.get(dispatch.droneId()),
+            putNew(snapshot(mission, trackedTaskId, groupByDrone.get(dispatch.droneId()),
                     currentTick, currentTick));
         }
     }
